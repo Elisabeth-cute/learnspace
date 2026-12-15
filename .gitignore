@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Java
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Среды разработки
+.idea/
+.vscode/
+*.iml
+
+# Переменные окружения
+.env
+.env.*
+!.env.example
+
+# Загруженные изображения
+uploads/
+ 
+# Логи
+*.log
+
+# Системные файлы
+.DS_Store
+Thumbs.db
