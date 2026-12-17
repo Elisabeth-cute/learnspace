@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Мои курсы — LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Мои курсы</h1>
+
+        <p class="subtitle">
+            Управление учебными курсами
+        </p>
+    </div>
+
+    <a href="{{ url_for('courses.create') }}"
+       class="btn btn-primary">
+        + Создать курс
+    </a>
+
+</div>
+
+{% if courses %}
+
+    <div class="teacher-courses">
+
+        {% for course in courses %}
+
+            <article class="teacher-course-card">
+
+                <div class="teacher-course-header">
+
+                    <h2>{{ course.title }}</h2>
+
+                    {% if course.is_published %}
+
+                        <span class="status status-published">
+                            Опубликован
+                        </span>
+
+                    {% else %}
+
+                        <span class="status status-draft">
+                            Черновик
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="teacher-course-description">
+                    {{ course.description }}
+                </p>
+
+                <div class="teacher-course-meta">
+
+                    <span class="lesson-count">
+
+                        <svg width="17"
+                             height="17"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M12 7v14"/>
+
+                            <path d="M3 4h5a4 4 0 0 1 4 4v13
+                                     a4 4 0 0 0-4-4H3Z"/>
+
+                            <path d="M21 4h-5a4 4 0 0 0-4 4v13
+                                     a4 4 0 0 1 4-4h5Z"/>
+
+                        </svg>
+
+                        Уроков: {{ course.lesson_count }}
+
+                    </span>
+
+                    <span>
+                        Создан: {{ course.created_at.strftime('%d.%m.%Y') }}
+                    </span>
+
+                </div>
+
+                <div class="teacher-course-actions">
+
+                    <a href="{{ url_for('courses.details',
+                                         course_id=course.id) }}"
+                       class="btn btn-primary">
+                        Открыть
+                    </a>
+
+                    <a href="{{ url_for('courses.edit',
+                                         course_id=course.id) }}"
+                       class="btn btn-outline">
+                        Редактировать
+                    </a>
+
+                    {% if course.is_published %}
+
+                        <form method="post"
+                              action="{{ url_for('courses.unpublish',
+                                                 course_id=course.id) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="btn btn-outline">
+                                Снять с публикации
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <form method="post"
+                              action="{{ url_for('courses.publish',
+                                                 course_id=course.id) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="btn btn-outline">
+                                Опубликовать
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <form method="post"
+                          class="delete-course-form"
+                          action="{{ url_for('courses.delete',
+                                             course_id=course.id) }}"
+                          onsubmit="return confirm('Удалить курс и все связанные с ним данные?')">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="delete-course-button"
+                                title="Удалить курс"
+                                aria-label="Удалить курс {{ course.title }}">
+
+                            <svg width="20"
+                                 height="20"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <path d="M3 6h18"/>
+                                <path d="M9 6V4h6v2"/>
+                                <path d="M5 6l1 14h12l1-14"/>
+                                <path d="M10 10v6"/>
+                                <path d="M14 10v6"/>
+
+                            </svg>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+
+        <h2>Вы ещё не создали ни одного курса</h2>
+
+        <p>
+            Создайте первый курс и добавьте учебные материалы.
+        </p>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

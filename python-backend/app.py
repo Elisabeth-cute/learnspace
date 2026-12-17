@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 from flask_wtf.csrf import CSRFProtect
 
 import psycopg
@@ -6,7 +6,11 @@ import psycopg
 import config
 
 from database import get_connection
+
 from routes.auth import auth_bp
+from routes.courses import courses_bp
+
+from services.course_service import get_published_courses
 
 
 app = Flask(__name__)
@@ -20,13 +24,24 @@ app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 csrf = CSRFProtect(app)
 
 
-# Подключение маршрутов авторизации
+# Подключение маршрутов
 app.register_blueprint(auth_bp)
+app.register_blueprint(courses_bp)
 
 
 @app.route("/")
 def index():
-    return render_template("base.html")
+    """Отображает каталог опубликованных курсов."""
+
+    search = request.args.get("search", "").strip()
+
+    courses = get_published_courses(search)
+
+    return render_template(
+        "courses/catalog.html",
+        courses=courses,
+        search=search
+    )
 
 
 @app.route("/health")

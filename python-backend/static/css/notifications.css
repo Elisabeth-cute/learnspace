@@ -1,0 +1,161 @@
+/* Контейнер всплывающих уведомлений */
+
+.toast-container {
+    position: fixed;
+    top: 96px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* Основное уведомление */
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(35, 30, 65, 0.09);
+    color: var(--text);
+    pointer-events: auto;
+    animation: toast-show 0.3s ease-out;
+}
+
+.toast-message {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.toast-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Успешное выполнение */
+
+.toast-success {
+    background: #edf9f1;
+    border-color: #c9e8d4;
+    color: #246b43;
+}
+
+.toast-success .toast-icon {
+    color: #32905a;
+}
+
+/* Ошибка */
+
+.toast-error {
+    background: #fff1f2;
+    border-color: #f4cdd2;
+    color: #a93646;
+}
+
+.toast-error .toast-icon {
+    color: #c34a59;
+}
+
+/* Кнопка закрытия */
+
+.toast-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    transition:
+        background-color 0.2s,
+        opacity 0.2s;
+}
+
+.toast-close:hover {
+    background: rgba(0, 0, 0, 0.05);
+    opacity: 1;
+}
+
+.toast-close:focus-visible {
+    outline: 2px solid currentColor;
+}
+
+/* Исчезновение уведомления */
+
+.toast-hiding {
+    animation: toast-hide 0.3s ease-in forwards;
+}
+
+/* Анимация появления */
+
+@keyframes toast-show {
+    from {
+        opacity: 0;
+        transform: translateX(45px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Анимация исчезновения */
+
+@keyframes toast-hide {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(45px);
+    }
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 650px) {
+    .toast-container {
+        top: 16px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+    }
+
+    .toast {
+        padding: 14px;
+    }
+}
+
+/* Отключение анимации по настройкам пользователя */
+
+@media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast-hiding {
+        animation: none;
+    }
+
+    .toast-hiding {
+        opacity: 0;
+    }
+}
