@@ -24,7 +24,7 @@ auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.before_app_request
 def load_logged_in_user():
-    """Загружает текущего пользователя."""
+    """Загружает текущего пользователя перед обработкой запроса."""
 
     user_id = session.get("user_id")
 
@@ -38,7 +38,7 @@ def load_logged_in_user():
 
 
 def login_required(view):
-    """Проверяет авторизацию пользователя."""
+    """Ограничивает доступ для неавторизованных пользователей."""
 
     @wraps(view)
     def wrapped_view(*args, **kwargs):
@@ -53,7 +53,7 @@ def login_required(view):
 
 
 def role_required(role):
-    """Проверяет роль пользователя."""
+    """Проверяет соответствие роли пользователя требуемой роли."""
 
     def decorator(view):
 
@@ -75,7 +75,7 @@ def role_required(role):
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    """Регистрация пользователя."""
+    """Регистрирует пользователя и автоматически авторизует его."""
 
     if g.user is not None:
         return redirect(url_for("index"))
@@ -88,11 +88,13 @@ def register():
         confirm_password = request.form.get("confirm_password", "")
         role = request.form.get("role", "")
 
+        # Проверка совпадения паролей
         if password != confirm_password:
             flash("Пароли не совпадают", "error")
             return render_template("auth/register.html")
 
-        success, message = register_user(
+        # Регистрация пользователя
+        success, result = register_user(
             full_name,
             email,
             password,
@@ -100,17 +102,22 @@ def register():
         )
 
         if success:
-            flash(message, "success")
-            return redirect(url_for("auth.login"))
+            # Создание сессии после успешной регистрации
+            session.clear()
+            session["user_id"] = result
+
+            flash("Регистрация прошла успешно", "success")
+
+            return redirect(url_for("index"))
         else:
-            flash(message, "error")
+            flash(result, "error")
 
     return render_template("auth/register.html")
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    """Авторизация пользователя."""
+    """Выполняет авторизацию пользователя."""
 
     if g.user is not None:
         return redirect(url_for("index"))
@@ -125,6 +132,7 @@ def login():
         if user is None:
             flash("Неверная почта или пароль", "error")
         else:
+            # Создание пользовательской сессии
             session.clear()
             session["user_id"] = user["id"]
 

@@ -51,7 +51,7 @@ def register_user(full_name, email, password, role):
             if user is None:
                 return False, "Пользователь с такой почтой уже существует"
 
-    return True, "Регистрация прошла успешно"
+    return True, user["id"]
 
 
 def authenticate_user(email, password):
