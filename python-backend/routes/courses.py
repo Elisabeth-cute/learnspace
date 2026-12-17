@@ -22,6 +22,7 @@ from services.course_service import (
     unpublish_course
 )
 from services.lesson_service import get_course_lessons
+from services.enrollment_service import is_enrolled
 
 
 courses_bp = Blueprint("courses", __name__)
@@ -84,7 +85,7 @@ def create():
 
 @courses_bp.route("/courses/<int:course_id>")
 def details(course_id):
-    """Отображает информацию о курсе и его уроках."""
+    """Отображает информацию о курсе и проверяет доступ."""
 
     course = get_course_by_id(course_id)
 
@@ -92,12 +93,23 @@ def details(course_id):
         abort(404)
 
     is_owner = False
+    enrolled = False
 
     if g.user is not None:
+
         if g.user["role"] == "teacher":
+
             if g.user["id"] == course["teacher_id"]:
                 is_owner = True
 
+        elif g.user["role"] == "student":
+
+            enrolled = is_enrolled(
+                g.user["id"],
+                course_id
+            )
+
+    # Черновик доступен только автору
     if not course["is_published"] and not is_owner:
         abort(404)
 
@@ -107,6 +119,7 @@ def details(course_id):
         "courses/details.html",
         course=course,
         is_owner=is_owner,
+        enrolled=enrolled,
         lessons=lessons
     )
 

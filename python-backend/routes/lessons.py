@@ -12,8 +12,9 @@ from flask import (
 
 import config
 
-from routes.auth import role_required
+from routes.auth import role_required, login_required
 from routes.courses import get_owned_course
+from services.enrollment_service import has_course_access
 
 from services.image_service import save_image, delete_image
 
@@ -42,6 +43,32 @@ def get_owned_lesson(lesson_id):
 
     return lesson
 
+def get_accessible_lesson(lesson_id):
+    """Проверяет право пользователя на просмотр урока."""
+
+    lesson = get_lesson_by_id(lesson_id)
+
+    if lesson is None:
+        abort(404)
+
+    # Преподаватель имеет доступ к своим урокам
+    if g.user["role"] == "teacher":
+
+        if lesson["teacher_id"] == g.user["id"]:
+            return lesson
+
+    # Студент должен быть записан на опубликованный курс
+    elif g.user["role"] == "student":
+
+        allowed = has_course_access(
+            g.user["id"],
+            lesson["course_id"]
+        )
+
+        if allowed:
+            return lesson
+
+    abort(403)
 
 @lessons_bp.route(
     "/courses/<int:course_id>/lessons/create",
@@ -97,11 +124,11 @@ def create(course_id):
 
 
 @lessons_bp.route("/lessons/<int:lesson_id>")
-@role_required("teacher")
+@login_required
 def details(lesson_id):
-    """Отображает содержание урока."""
+    """Отображает содержание доступного урока."""
 
-    lesson = get_owned_lesson(lesson_id)
+    lesson = get_accessible_lesson(lesson_id)
 
     return render_template(
         "lessons/details.html",
@@ -214,16 +241,20 @@ def delete(lesson_id):
 
 
 @lessons_bp.route("/lessons/<int:lesson_id>/image")
-@role_required("teacher")
+@login_required
 def image(lesson_id):
-    """Возвращает изображение урока после проверки доступа."""
+    """Возвращает изображение после проверки доступа."""
 
-    lesson = get_owned_lesson(lesson_id)
+    lesson = get_accessible_lesson(lesson_id)
 
     if not lesson["image_path"]:
         abort(404)
 
-    return send_from_directory(
+    response = send_from_directory(
         config.UPLOAD_FOLDER,
         lesson["image_path"]
     )
+
+    response.cache_control.no_store = True
+
+    return response

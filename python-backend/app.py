@@ -10,6 +10,7 @@ from database import get_connection
 from routes.auth import auth_bp
 from routes.courses import courses_bp
 from routes.lessons import lessons_bp
+from routes.enrollments import enrollments_bp
 
 from services.course_service import get_published_courses
 
@@ -29,6 +30,7 @@ csrf = CSRFProtect(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(courses_bp)
 app.register_blueprint(lessons_bp)
+app.register_blueprint(enrollments_bp)
 
 
 @app.route("/")

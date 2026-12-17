@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/lessons.css') }}">
+
 <head>
     <meta charset="UTF-8">
 
@@ -21,9 +20,14 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/notifications.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/lessons.css') }}">
 </head>
 
 <body>
+
+    <!-- Шапка сайта -->
 
     <header class="header">
         <div class="container header-content">
@@ -46,6 +50,13 @@
                         <a href="{{ url_for('courses.my_courses') }}"
                            class="nav-link">
                             Мои курсы
+                        </a>
+
+                    {% elif g.user.role == 'student' %}
+
+                        <a href="{{ url_for('enrollments.my_learning') }}"
+                           class="nav-link">
+                            Моё обучение
                         </a>
 
                     {% endif %}
@@ -169,11 +180,15 @@
 
     </div>
 
+    <!-- Основное содержимое страницы -->
+
     <main class="container main-content">
 
         {% block content %}{% endblock %}
 
     </main>
+
+    <!-- Подключение JavaScript -->
 
     <script src="{{ url_for('static', filename='js/password.js') }}">
     </script>
