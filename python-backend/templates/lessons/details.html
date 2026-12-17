@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} — LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="lesson-page">
+
+    <a href="{{ url_for('courses.details',
+                         course_id=lesson.course_id) }}"
+       class="back-link">
+        ← Вернуться к курсу
+    </a>
+
+    <article class="lesson-content-card">
+
+        <p class="lesson-course-name">
+            {{ lesson.course_title }}
+        </p>
+
+        <h1>{{ lesson.title }}</h1>
+
+        {% if lesson.image_path %}
+
+            <img src="{{ url_for('lessons.image',
+                                  lesson_id=lesson.id) }}"
+                 alt="Иллюстрация к уроку {{ lesson.title }}"
+                 class="lesson-image">
+
+        {% endif %}
+
+        <div class="lesson-text">{{ lesson.content }}</div>
+
+        {% if g.user and g.user.id == lesson.teacher_id %}
+
+            <div class="lesson-footer">
+
+                <a href="{{ url_for('lessons.edit',
+                                     lesson_id=lesson.id) }}"
+                   class="btn btn-outline">
+                    Редактировать урок
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+</div>
+
+{% endblock %}

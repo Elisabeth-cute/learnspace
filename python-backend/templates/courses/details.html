@@ -15,7 +15,8 @@
 
     {% else %}
 
-        <a href="{{ url_for('index') }}" class="back-link">
+        <a href="{{ url_for('index') }}"
+           class="back-link">
             ← Каталог курсов
         </a>
 
@@ -23,7 +24,29 @@
 
     <div class="course-info">
 
-        <h1>{{ course.title }}</h1>
+        <div class="lesson-heading">
+
+            <h1>{{ course.title }}</h1>
+
+            {% if is_owner %}
+
+                {% if course.is_published %}
+
+                    <span class="status status-published">
+                        Опубликован
+                    </span>
+
+                {% else %}
+
+                    <span class="status status-draft">
+                        Черновик
+                    </span>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
 
         <div class="course-meta">
             <p>Преподаватель: {{ course.teacher_name }}</p>
@@ -47,6 +70,130 @@
         {% endif %}
 
     </div>
+
+    <!-- Содержание курса -->
+
+    <section class="lessons-section">
+
+        <div class="lesson-heading">
+
+            <h2>Содержание курса</h2>
+
+            {% if is_owner %}
+
+                <a href="{{ url_for('lessons.create',
+                                     course_id=course.id) }}"
+                   class="btn btn-primary">
+                    + Добавить урок
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if lessons %}
+
+            <div class="lessons-list">
+
+                {% for lesson in lessons %}
+
+                    <div class="lesson-item">
+
+                        <div class="lesson-item-info">
+
+                            <span class="lesson-number">
+                                {{ loop.index }}
+                            </span>
+
+                            {% if is_owner %}
+
+                                <a href="{{ url_for('lessons.details',
+                                                     lesson_id=lesson.id) }}"
+                                   class="lesson-title">
+                                    {{ lesson.title }}
+                                </a>
+
+                            {% else %}
+
+                                <span class="lesson-title">
+                                    {{ lesson.title }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% if is_owner %}
+
+                            <div class="lesson-actions">
+
+                                <a href="{{ url_for('lessons.edit',
+                                                     lesson_id=lesson.id) }}"
+                                   class="btn btn-outline">
+                                    Изменить
+                                </a>
+
+                                <form method="post"
+                                      action="{{ url_for('lessons.delete',
+                                                         lesson_id=lesson.id) }}"
+                                      onsubmit="return confirm('Удалить этот урок?')">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="delete-course-button"
+                                            title="Удалить урок"
+                                            aria-label="Удалить урок">
+
+                                        <svg width="20"
+                                             height="20"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.7"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="M3 6h18"/>
+                                            <path d="M9 6V4h6v2"/>
+                                            <path d="M5 6l1 14h12l1-14"/>
+                                            <path d="M10 10v6"/>
+                                            <path d="M14 10v6"/>
+
+                                        </svg>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h2>Уроков пока нет</h2>
+
+                {% if is_owner %}
+                    <p>Добавьте первый урок, чтобы опубликовать курс.</p>
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
 
 </div>
 

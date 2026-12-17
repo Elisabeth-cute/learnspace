@@ -9,6 +9,7 @@ from database import get_connection
 
 from routes.auth import auth_bp
 from routes.courses import courses_bp
+from routes.lessons import lessons_bp
 
 from services.course_service import get_published_courses
 
@@ -27,6 +28,7 @@ csrf = CSRFProtect(app)
 # Подключение маршрутов
 app.register_blueprint(auth_bp)
 app.register_blueprint(courses_bp)
+app.register_blueprint(lessons_bp)
 
 
 @app.route("/")
