@@ -22,5 +22,30 @@ services:
       timeout: 5s
       retries: 5
 
+  python-backend:
+    build: ./python-backend
+    container_name: learnspace_python
+    restart: unless-stopped
+
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    volumes:
+      - ./python-backend:/app
+      - uploads_data:/app/uploads
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
+  uploads_data:
