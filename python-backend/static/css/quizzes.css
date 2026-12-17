@@ -1,0 +1,202 @@
+/* Основной контейнер */
+
+.quiz-container {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.quiz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Карточка вопроса */
+
+.quiz-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.quiz-card textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+/* Информация о квизе */
+
+.quiz-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: var(--secondary);
+    font-size: 14px;
+}
+
+/* Заголовок вопроса */
+
+.question-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.question-heading h2 {
+    font-size: 19px;
+}
+
+.question-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #efedf8;
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+/* Варианты ответов */
+
+.answers-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.answers-section h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.answer-hint {
+    margin-top: -6px;
+    color: var(--secondary);
+    font-size: 14px;
+}
+
+.answer-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.answer-row input[type="radio"] {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.answer-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.answer-row input[type="text"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(117, 98, 189, 0.12);
+}
+
+/* Выделение правильного ответа */
+
+.answer-row input[type="radio"]:checked + input[type="text"] {
+    background: #f5f2fc;
+    border-color: #b8a8e4;
+}
+
+/* Кнопки формы */
+
+.quiz-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Квиз на странице курса */
+
+.quiz-section {
+    margin-top: 36px;
+}
+
+.quiz-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 20px;
+    padding: 26px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.quiz-preview h3 {
+    font-size: 19px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.quiz-preview-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.quiz-requirement {
+    padding: 14px 16px;
+    background: #f5f2fc;
+    color: #6754a8;
+    font-size: 14px;
+    border-radius: 9px;
+}
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 650px) {
+    .quiz-card {
+        padding: 20px;
+        gap: 18px;
+    }
+
+    .quiz-preview {
+        padding: 20px;
+    }
+
+    .quiz-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .answer-row {
+        gap: 10px;
+    }
+
+    .answer-row input[type="text"] {
+        font-size: 14px;
+    }
+
+    .quiz-section {
+        margin-top: 26px;
+    }
+}

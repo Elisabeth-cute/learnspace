@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}
+
+    {% if quiz %}
+        Редактирование квиза
+    {% else %}
+        Создание квиза
+    {% endif %}
+
+    – LearnSpace
+
+{% endblock %}
+
+{% block content %}
+
+<div class="quiz-container">
+
+    <a href="{{ url_for('courses.details', course_id=course.id) }}"
+       class="back-link">
+        ← Вернуться к курсу
+    </a>
+
+    <div class="page-heading">
+
+        <div>
+
+            {% if quiz %}
+                <h1>Редактирование квиза</h1>
+            {% else %}
+                <h1>Создание квиза</h1>
+            {% endif %}
+
+            <p class="subtitle">{{ course.title }}</p>
+
+        </div>
+
+    </div>
+
+    <form method="post" class="quiz-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <!-- Основная информация -->
+
+        <div class="quiz-card">
+
+            <div class="form-group">
+
+                <label for="title">Название квиза</label>
+
+                <input type="text"
+                       id="title"
+                       name="title"
+                       placeholder="Введите название квиза"
+                       value="{{ request.form.get(
+                           'title', quiz.title if quiz else ''
+                       ) }}"
+                       maxlength="200"
+                       required>
+
+            </div>
+
+            <div class="quiz-info">
+
+                <span>Вопросов: 5</span>
+                <span>Проходной балл: 80%</span>
+                <span>Попытки не ограничены</span>
+
+            </div>
+
+        </div>
+
+        <!-- Формирование вопросов -->
+
+        {% for i in range(1, 6) %}
+
+            {% set question = questions.get(i, {}) %}
+
+            <div class="quiz-card">
+
+                <div class="question-heading">
+
+                    <span class="question-number">
+                        {{ i }}
+                    </span>
+
+                    <h2>Вопрос {{ i }}</h2>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="question_{{ i }}">
+                        Текст вопроса
+                    </label>
+
+                    <textarea id="question_{{ i }}"
+                              name="question_{{ i }}"
+                              rows="3"
+                              placeholder="Введите вопрос"
+                              required>{{ request.form.get(
+                                  'question_' ~ i,
+                                  question.get('text', '')
+                              ) }}</textarea>
+
+                </div>
+
+                <div class="answers-section">
+
+                    <h3>Варианты ответов</h3>
+
+                    <p class="answer-hint">
+                        Отметьте правильный вариант ответа
+                    </p>
+
+                    {% for j in range(1, 5) %}
+
+                        {% set selected = request.form.get(
+                            'correct_' ~ i,
+                            question.get('correct', '')
+                        ) %}
+
+                        <div class="answer-row">
+
+                            <input type="radio"
+                                   name="correct_{{ i }}"
+                                   value="{{ j }}"
+                                   aria-label="Правильный ответ {{ j }} на вопрос {{ i }}"
+                                   {% if selected|string == j|string %}
+                                       checked
+                                   {% endif %}
+                                   required>
+
+                            <input type="text"
+                                   name="answer_{{ i }}_{{ j }}"
+                                   aria-label="Вариант {{ j }} вопроса {{ i }}"
+                                   placeholder="Вариант ответа {{ j }}"
+                                   value="{{ request.form.get(
+                                       'answer_' ~ i ~ '_' ~ j,
+                                       question.get('answers', {}).get(j, '')
+                                   ) }}"
+                                   required>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Управление формой -->
+
+        <div class="quiz-form-actions">
+
+            <button type="submit" class="btn btn-primary">
+
+                {% if quiz %}
+                    Сохранить изменения
+                {% else %}
+                    Создать квиз
+                {% endif %}
+
+            </button>
+
+            <a href="{{ url_for('courses.details',
+                                 course_id=course.id) }}"
+               class="btn btn-outline">
+                Отмена
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

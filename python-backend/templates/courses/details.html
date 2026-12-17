@@ -6,6 +6,8 @@
 
 <div class="course-details">
 
+    <!-- Возвращение к предыдущему разделу -->
+
     {% if is_owner %}
 
         <a href="{{ url_for('courses.my_courses') }}"
@@ -28,6 +30,8 @@
         </a>
 
     {% endif %}
+
+    <!-- Основная информация о курсе -->
 
     <div class="course-info">
 
@@ -70,6 +74,8 @@
         </div>
 
         <p class="course-full-description">{{ course.description }}</p>
+
+        <!-- Действия пользователя -->
 
         <div class="course-actions">
 
@@ -175,6 +181,8 @@
 
                         </div>
 
+                        <!-- Управление уроком преподавателем -->
+
                         {% if is_owner %}
 
                             <div class="lesson-actions">
@@ -223,6 +231,8 @@
 
                             </div>
 
+                        <!-- Доступ записанного студента -->
+
                         {% elif enrolled %}
 
                             <a href="{{ url_for('lessons.details',
@@ -230,6 +240,8 @@
                                class="btn btn-outline">
                                 Открыть
                             </a>
+
+                        <!-- Закрытый урок -->
 
                         {% else %}
 
@@ -285,6 +297,108 @@
         {% endif %}
 
     </section>
+
+    <!-- Итоговый квиз -->
+
+    {% if is_owner or enrolled %}
+
+        {% if quiz or is_owner %}
+
+            <section class="quiz-section">
+
+                <div class="lesson-heading">
+
+                    <h2>Итоговый квиз</h2>
+
+                    {% if is_owner and not quiz %}
+
+                        <a href="{{ url_for('quizzes.manage',
+                                             course_id=course.id) }}"
+                           class="btn btn-primary">
+                            + Создать квиз
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% if quiz %}
+
+                    <div class="quiz-preview">
+
+                        <h3>{{ quiz.title }}</h3>
+
+                        <div class="quiz-info">
+
+                            <span>Вопросов: 5</span>
+
+                            <span>
+                                Проходной балл: {{ quiz.passing_score }}%
+                            </span>
+
+                            <span>Попытки не ограничены</span>
+
+                        </div>
+
+                        {% if is_owner %}
+
+                            <div class="quiz-preview-actions">
+
+                                <a href="{{ url_for('quizzes.manage',
+                                                     course_id=course.id) }}"
+                                   class="btn btn-outline">
+                                    Редактировать
+                                </a>
+
+                                <form method="post"
+                                      action="{{ url_for('quizzes.delete',
+                                                         course_id=course.id) }}"
+                                      onsubmit="return confirm('Удалить итоговый квиз?')">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="btn btn-danger">
+                                        Удалить
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% elif enrolled %}
+
+                            <p class="quiz-requirement">
+                                Квиз станет доступен после прохождения
+                                всех уроков курса.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <h2>Квиз пока не создан</h2>
+
+                        <p>
+                            Добавьте итоговый квиз для проверки
+                            знаний студентов.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+    {% endif %}
 
 </div>
 
