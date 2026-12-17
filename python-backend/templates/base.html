@@ -5,16 +5,82 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>LearnSpace</title>
+    <title>{% block title %}LearnSpace{% endblock %}</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
-    <main>
-        <h1>LearnSpace</h1>
-        <p>Платформа онлайн-обучения</p>
+    <header class="header">
+        <div class="container header-content">
+
+            <a href="{{ url_for('index') }}" class="logo">
+                LearnSpace
+            </a>
+
+            <nav class="navigation">
+                {% if g.user %}
+
+                    <span class="user-name">
+                        {{ g.user.full_name }}
+                    </span>
+
+                    <form action="{{ url_for('auth.logout') }}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit" class="btn btn-outline">
+                            Выйти
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}"
+                       class="nav-link">
+                        Войти
+                    </a>
+
+                    <a href="{{ url_for('auth.register') }}"
+                       class="btn btn-primary">
+                        Регистрация
+                    </a>
+
+                {% endif %}
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="container main-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}
+
+            <h1>Каталог курсов</h1>
+
+            <p class="subtitle">
+                Выберите курс и начните обучение
+            </p>
+
+            <div class="empty-state">
+                <h2>Курсов пока нет</h2>
+                <p>Здесь появятся опубликованные курсы.</p>
+            </div>
+
+        {% endblock %}
+
     </main>
 </body>
 </html>

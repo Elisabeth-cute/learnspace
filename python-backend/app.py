@@ -4,7 +4,9 @@ from flask_wtf.csrf import CSRFProtect
 import psycopg
 
 import config
+
 from database import get_connection
+from routes.auth import auth_bp
 
 
 app = Flask(__name__)
@@ -13,8 +15,13 @@ app.config["SECRET_KEY"] = config.SECRET_KEY
 app.config["UPLOAD_FOLDER"] = config.UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
+
 # Защита форм
 csrf = CSRFProtect(app)
+
+
+# Подключение маршрутов авторизации
+app.register_blueprint(auth_bp)
 
 
 @app.route("/")
