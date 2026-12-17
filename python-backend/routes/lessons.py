@@ -23,7 +23,9 @@ from services.lesson_service import (
     validate_lesson,
     create_lesson,
     update_lesson,
-    delete_lesson
+    delete_lesson,
+    complete_lesson,
+    is_lesson_completed
 )
 
 
@@ -130,16 +132,21 @@ def details(lesson_id):
 
     lesson = get_accessible_lesson(lesson_id)
 
+    completed = False
+
+    if g.user["role"] == "student":
+
+        completed = is_lesson_completed(
+            g.user["id"],
+            lesson_id
+        )
+
     return render_template(
         "lessons/details.html",
-        lesson=lesson
+        lesson=lesson,
+        completed=completed
     )
 
-
-@lessons_bp.route(
-    "/lessons/<int:lesson_id>/edit",
-    methods=["GET", "POST"]
-)
 @role_required("teacher")
 def edit(lesson_id):
     """Редактирует урок."""
@@ -258,3 +265,28 @@ def image(lesson_id):
     response.cache_control.no_store = True
 
     return response
+
+@lessons_bp.route(
+    "/lessons/<int:lesson_id>/complete",
+    methods=["POST"]
+)
+@role_required("student")
+def complete(lesson_id):
+    """Отмечает урок как пройденный."""
+
+    # Проверка доступа студента к уроку
+    get_accessible_lesson(lesson_id)
+
+    completed = complete_lesson(
+        g.user["id"],
+        lesson_id
+    )
+
+    if completed:
+        flash("Урок успешно пройден", "success")
+    else:
+        flash("Этот урок уже пройден", "info")
+
+    return redirect(
+        url_for("lessons.details", lesson_id=lesson_id)
+    )

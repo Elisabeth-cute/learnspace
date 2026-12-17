@@ -260,3 +260,55 @@ a.lesson-title:hover {
 .lesson-heading .status {
     white-space: nowrap;
 }
+
+/* Статус пройденного урока */
+
+.lesson-completed {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    background-color: #e6f5ed;
+    color: #287653;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.lesson-completed svg {
+    flex-shrink: 0;
+}
+
+/* Навигация между уроками */
+
+.lesson-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+    margin-bottom: 40px;
+}
+
+.lesson-next {
+    margin-left: auto;
+}
+
+/* Адаптация для мобильных устройств */
+
+@media (max-width: 600px) {
+    .lesson-navigation {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .lesson-navigation .btn {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .lesson-next {
+        margin-left: 0;
+    }
+}
