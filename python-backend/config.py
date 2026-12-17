@@ -23,3 +23,8 @@ UPLOAD_FOLDER = "/app/uploads"
 MAX_IMAGE_SIZE = 2 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+
+
+# Настройки подключения к Java-сервису
+JAVA_SERVICE_URL = os.environ["JAVA_SERVICE_URL"]
+JAVA_SERVICE_TIMEOUT = 5

@@ -1,0 +1,15 @@
+# Результаты сборки
+target/
+*.class
+*.jar
+
+# Среды разработки
+.idea/
+.vscode/
+*.iml
+
+# Служебные файлы
+.git/
+.gitignore
+*.log
+.env
