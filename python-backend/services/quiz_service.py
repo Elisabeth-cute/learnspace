@@ -9,7 +9,16 @@ def get_quiz(course_id):
 
             cursor.execute(
                 """
-                SELECT id, title, course_id, passing_score
+                SELECT
+                    id,
+                    title,
+                    course_id,
+                    passing_score,
+                    EXISTS (
+                        SELECT 1
+                        FROM quiz_attempts
+                        WHERE quiz_id = quizzes.id
+                    ) AS has_attempts
                 FROM quizzes
                 WHERE course_id = %s
                 """,
@@ -32,6 +41,7 @@ def get_quiz_questions(quiz_id):
                 SELECT
                     q.id,
                     q.question_text,
+                    q.lesson_id,
                     q.position AS question_position,
                     a.answer_text,
                     a.is_correct,
@@ -55,7 +65,9 @@ def get_quiz_questions(quiz_id):
         if position not in questions:
 
             questions[position] = {
+                "id": row["id"],
                 "text": row["question_text"],
+                "lesson_id": row["lesson_id"],
                 "answers": {},
                 "correct": None
             }
@@ -72,6 +84,63 @@ def get_quiz_questions(quiz_id):
     return questions
 
 
+def parse_lesson_links(form):
+    """Получает идентификаторы уроков для вопросов квиза."""
+
+    lesson_ids = []
+
+    for i in range(1, 6):
+
+        lesson_id = form.get(f"lesson_{i}", "")
+
+        try:
+            lesson_id = int(lesson_id)
+        except (ValueError, TypeError):
+            raise ValueError(
+                f"Выберите урок для вопроса №{i}"
+            )
+
+        if lesson_id <= 0:
+            raise ValueError(
+                f"Некорректный урок для вопроса №{i}"
+            )
+
+        lesson_ids.append(lesson_id)
+
+    return lesson_ids
+
+
+def validate_lesson_links(cursor, course_id, lesson_ids):
+    """Проверяет принадлежность уроков текущему курсу."""
+
+    cursor.execute(
+        """
+        SELECT id
+        FROM lessons
+        WHERE course_id = %s
+        FOR SHARE
+        """,
+        (course_id,)
+    )
+
+    available_lessons = set()
+
+    for lesson in cursor.fetchall():
+        available_lessons.add(lesson["id"])
+
+    if len(lesson_ids) != 5:
+        raise ValueError(
+            "Необходимо выбрать урок для каждого вопроса"
+        )
+
+    for lesson_id in lesson_ids:
+
+        if lesson_id not in available_lessons:
+            raise ValueError(
+                "Выбранный урок не принадлежит данному курсу"
+            )
+
+
 def parse_quiz_form(form):
     """Проверяет данные формы и формирует список вопросов."""
 
@@ -79,6 +148,8 @@ def parse_quiz_form(form):
 
     if not title or len(title) > 200:
         raise ValueError("Введите корректное название квиза")
+
+    lesson_ids = parse_lesson_links(form)
 
     questions = []
 
@@ -125,7 +196,8 @@ def parse_quiz_form(form):
         questions.append({
             "text": question_text,
             "answers": answers,
-            "correct": int(correct)
+            "correct": int(correct),
+            "lesson_id": lesson_ids[i - 1]
         })
 
     return title, questions
@@ -136,6 +208,17 @@ def save_quiz(course_id, title, questions):
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
+
+            lesson_ids = []
+
+            for question in questions:
+                lesson_ids.append(question["lesson_id"])
+
+            validate_lesson_links(
+                cursor,
+                course_id,
+                lesson_ids
+            )
 
             # Создание квиза или обновление его названия
             cursor.execute(
@@ -176,7 +259,7 @@ def save_quiz(course_id, title, questions):
                 (quiz_id,)
             )
 
-            # Добавление вопросов
+            # Добавление вопросов с привязкой к урокам
             for i, question in enumerate(questions, start=1):
 
                 cursor.execute(
@@ -184,12 +267,18 @@ def save_quiz(course_id, title, questions):
                     INSERT INTO questions (
                         quiz_id,
                         question_text,
+                        lesson_id,
                         position
                     )
-                    VALUES (%s, %s, %s)
+                    VALUES (%s, %s, %s, %s)
                     RETURNING id
                     """,
-                    (quiz_id, question["text"], i)
+                    (
+                        quiz_id,
+                        question["text"],
+                        question["lesson_id"],
+                        i
+                    )
                 )
 
                 question_id = cursor.fetchone()["id"]
@@ -215,6 +304,54 @@ def save_quiz(course_id, title, questions):
                     )
 
     return quiz_id
+
+
+def update_quiz_lessons(course_id, quiz_id, lesson_ids):
+    """Обновляет привязку вопросов к урокам без изменения ответов."""
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+
+            validate_lesson_links(
+                cursor,
+                course_id,
+                lesson_ids
+            )
+
+            # Проверка принадлежности квиза курсу
+            cursor.execute(
+                """
+                SELECT id
+                FROM quizzes
+                WHERE id = %s
+                  AND course_id = %s
+                FOR UPDATE
+                """,
+                (quiz_id, course_id)
+            )
+
+            if cursor.fetchone() is None:
+                raise ValueError("Квиз не найден")
+
+            # Изменяем только связанные уроки
+            for position, lesson_id in enumerate(
+                lesson_ids, start=1
+            ):
+
+                cursor.execute(
+                    """
+                    UPDATE questions
+                    SET lesson_id = %s
+                    WHERE quiz_id = %s
+                      AND position = %s
+                    """,
+                    (lesson_id, quiz_id, position)
+                )
+
+                if cursor.rowcount != 1:
+                    raise ValueError(
+                        "Не удалось обновить привязку уроков"
+                    )
 
 
 def delete_quiz(course_id):

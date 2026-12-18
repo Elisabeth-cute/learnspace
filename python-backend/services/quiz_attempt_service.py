@@ -79,6 +79,37 @@ def get_correct_answers(quiz_id):
     return correct_answers
 
 
+def get_question_lessons(quiz_id):
+    """Получает связи вопросов с уроками курса."""
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+
+            cursor.execute(
+                """
+                SELECT
+                    q.id AS question_id,
+                    q.lesson_id
+                FROM questions q
+                JOIN quizzes quiz ON quiz.id = q.quiz_id
+                JOIN lessons l ON l.id = q.lesson_id
+                WHERE q.quiz_id = %s
+                  AND l.course_id = quiz.course_id
+                ORDER BY q.position
+                """,
+                (quiz_id,)
+            )
+
+            rows = cursor.fetchall()
+
+    question_lessons = {}
+
+    for row in rows:
+        question_lessons[row["question_id"]] = row["lesson_id"]
+
+    return question_lessons
+
+
 def parse_student_answers(form, questions):
     """Проверяет ответы, полученные от студента."""
 
@@ -101,7 +132,7 @@ def parse_student_answers(form, questions):
         except ValueError:
             raise ValueError("Некорректный вариант ответа")
 
-        # Проверяем принадлежность ответа конкретному вопросу
+        # Проверка принадлежности ответа вопросу
         allowed_answers = []
 
         for answer in question["answers"]:
@@ -118,7 +149,7 @@ def parse_student_answers(form, questions):
 
 
 def submit_quiz(student_id, quiz, questions, form):
-    """Проверяет квиз и сохраняет результат студента."""
+    """Проверяет квиз и сохраняет результаты и рекомендации."""
 
     if len(questions) != 5:
         raise ValueError("Квиз должен содержать пять вопросов")
@@ -127,14 +158,16 @@ def submit_quiz(student_id, quiz, questions, form):
 
     correct_answers = get_correct_answers(quiz["id"])
 
-    # Передача ответов Java-сервису
+    question_lessons = get_question_lessons(quiz["id"])
+
+    # Проверка ответов и формирование рекомендаций
     result = check_quiz(
         correct_answers,
         student_answers,
-        quiz["passing_score"]
+        quiz["passing_score"],
+        question_lessons
     )
 
-    # Сохранение результата в базе данных
     with get_connection() as connection:
         with connection.cursor() as cursor:
 
@@ -151,7 +184,7 @@ def submit_quiz(student_id, quiz, questions, form):
             if cursor.fetchone() is None:
                 raise ValueError("Квиз больше недоступен")
 
-            # Проверка, что вопросы не изменились во время прохождения
+            # Проверка актуальности вопросов
             cursor.execute(
                 """
                 SELECT id
@@ -171,6 +204,7 @@ def submit_quiz(student_id, quiz, questions, form):
                     "Квиз был изменён. Обновите страницу"
                 )
 
+            # Сохранение попытки прохождения
             cursor.execute(
                 """
                 INSERT INTO quiz_attempts (
@@ -192,9 +226,32 @@ def submit_quiz(student_id, quiz, questions, form):
                 )
             )
 
-            attempt = cursor.fetchone()
+            attempt_id = cursor.fetchone()["id"]
 
-    return attempt["id"]
+            # Сохранение рекомендаций для конкретной попытки
+            for lesson_id in result["recommendations"]:
+
+                cursor.execute(
+                    """
+                    INSERT INTO recommendations (
+                        attempt_id,
+                        lesson_id
+                    )
+                    SELECT %s, id
+                    FROM lessons
+                    WHERE id = %s
+                      AND course_id = %s
+                    ON CONFLICT (attempt_id, lesson_id)
+                    DO NOTHING
+                    """,
+                    (
+                        attempt_id,
+                        lesson_id,
+                        quiz["course_id"]
+                    )
+                )
+
+    return attempt_id
 
 
 def get_attempt_by_id(attempt_id, student_id):
@@ -255,3 +312,32 @@ def get_attempt_scores(student_id, quiz_id):
         scores.append(row["score"])
 
     return scores
+
+
+def get_recommendations(attempt_id, student_id):
+    """Возвращает рекомендованные уроки для попытки студента."""
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+
+            cursor.execute(
+                """
+                SELECT
+                    l.id,
+                    l.title,
+                    l.position
+                FROM recommendations r
+                JOIN lessons l ON l.id = r.lesson_id
+                JOIN quiz_attempts qa ON qa.id = r.attempt_id
+                JOIN quizzes q ON q.id = qa.quiz_id
+                WHERE r.attempt_id = %s
+                  AND qa.student_id = %s
+                  AND l.course_id = q.course_id
+                ORDER BY l.position
+                """,
+                (attempt_id, student_id)
+            )
+
+            recommendations = cursor.fetchall()
+
+    return recommendations

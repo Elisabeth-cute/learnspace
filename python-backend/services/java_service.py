@@ -57,13 +57,22 @@ def calculate_progress(
     return send_request("/api/progress/calculate", data)
 
 
-def check_quiz(correct_answers, student_answers, passing_score):
-    """Передаёт ответы студента на проверку."""
+def check_quiz(
+    correct_answers,
+    student_answers,
+    passing_score,
+    question_lessons=None
+):
+    """Проверяет ответы и получает рекомендации."""
+
+    if question_lessons is None:
+        question_lessons = {}
 
     data = {
         "correctAnswers": correct_answers,
         "studentAnswers": student_answers,
-        "passingScore": passing_score
+        "passingScore": passing_score,
+        "questionLessons": question_lessons
     }
 
     return send_request("/api/quizzes/check", data)

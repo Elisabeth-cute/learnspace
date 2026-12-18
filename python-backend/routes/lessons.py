@@ -166,6 +166,10 @@ def details(lesson_id):
         quiz_available=quiz_available
     )
 
+@lessons_bp.route(
+    "/lessons/<int:lesson_id>/edit",
+    methods=["GET", "POST"]
+)
 @role_required("teacher")
 def edit(lesson_id):
     """Редактирует урок."""

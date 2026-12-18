@@ -2,6 +2,7 @@ package com.learnspace.controller;
 
 import com.learnspace.dto.QuizResult;
 import com.learnspace.service.QuizService;
+import com.learnspace.service.RecommendationService;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,11 +21,14 @@ public class QuizController {
 
     private final QuizService quizService = new QuizService();
 
+    private final RecommendationService recommendationService =
+        new RecommendationService();
+
     /**
-     * Проверяет ответы студента.
+     * Проверяет ответы и формирует рекомендации.
      */
     @PostMapping("/check")
-    public QuizResult checkAnswers(
+    public Map<String, Object> checkAnswers(
             @RequestBody QuizRequest request
     ) {
         if (request.passingScore() == null) {
@@ -33,10 +37,31 @@ public class QuizController {
             );
         }
 
-        return quizService.checkAnswers(
+        QuizResult result = quizService.checkAnswers(
             request.correctAnswers(),
             request.studentAnswers(),
             request.passingScore()
+        );
+
+        List<Long> recommendations = List.of();
+
+        // Формирование рекомендаций при наличии связей с уроками
+        if (request.questionLessons() != null) {
+
+            recommendations =
+                recommendationService.generateRecommendations(
+                    request.correctAnswers(),
+                    request.studentAnswers(),
+                    request.questionLessons()
+                );
+        }
+
+        return Map.of(
+            "correctAnswers", result.getCorrectAnswers(),
+            "totalQuestions", result.getTotalQuestions(),
+            "score", result.getScore(),
+            "passed", result.isPassed(),
+            "recommendations", recommendations
         );
     }
 
@@ -58,7 +83,8 @@ public class QuizController {
     public record QuizRequest(
         Map<Long, Long> correctAnswers,
         Map<Long, Long> studentAnswers,
-        Integer passingScore
+        Integer passingScore,
+        Map<Long, Long> questionLessons
     ) {
     }
 }

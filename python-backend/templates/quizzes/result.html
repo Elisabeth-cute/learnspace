@@ -48,6 +48,8 @@
 
         {% endif %}
 
+        <!-- Статистика прохождения квиза -->
+
         <div class="result-statistics">
 
             <div class="result-stat-row">
@@ -95,6 +97,52 @@
             </div>
 
         </div>
+
+        <!-- Индивидуальные рекомендации -->
+
+        {% if recommendations %}
+
+            <section class="recommendations-section">
+
+                <h2>Рекомендуем повторить</h2>
+
+                <p class="recommendations-description">
+                    В этих темах вы допустили ошибки.
+                    Повторите материалы перед следующей попыткой.
+                </p>
+
+                <div class="recommendations-list">
+
+                    {% for lesson in recommendations %}
+
+                        <a href="{{ url_for('lessons.details',
+                                             lesson_id=lesson.id) }}"
+                           class="recommendation-item">
+
+                            <span class="recommendation-number">
+                                {{ lesson.position }}
+                            </span>
+
+                            <span class="recommendation-title">
+                                {{ lesson.title }}
+                            </span>
+
+                            <span class="recommendation-arrow"
+                                  aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+        <!-- Действия студента -->
 
         <div class="result-actions">
 

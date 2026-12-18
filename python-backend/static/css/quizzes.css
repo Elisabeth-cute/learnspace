@@ -404,3 +404,106 @@
         font-size: 14px;
     }
 }
+
+/* Индивидуальные рекомендации */
+
+.recommendations-section {
+    margin: 30px 0;
+    text-align: left;
+}
+
+.recommendations-section h2 {
+    margin-bottom: 10px;
+    font-size: 21px;
+    color: var(--text);
+}
+
+.recommendations-description {
+    margin-bottom: 18px;
+    color: var(--secondary);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.recommendations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.recommendation-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background-color: #f8f6fd;
+    border: 1px solid #e8e2f5;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text);
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.recommendation-item:hover {
+    background-color: #f1edfc;
+    border-color: var(--primary);
+}
+
+.recommendation-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: #eae5f8;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.recommendation-title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.recommendation-arrow {
+    color: var(--primary);
+    font-size: 22px;
+}
+
+/* Выбор урока для формирования рекомендаций */
+
+.lesson-select {
+    width: 100%;
+    padding: 12px 14px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lesson-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(117, 98, 189, 0.12);
+}
+
+/* Недоступные для редактирования поля */
+
+.quiz-card input[readonly],
+.quiz-card textarea[readonly] {
+    background-color: #f8f7fc;
+    color: var(--secondary);
+    cursor: default;
+}
+
+.quiz-card input[type="radio"]:disabled {
+    cursor: default;
+}

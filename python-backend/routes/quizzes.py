@@ -15,6 +15,7 @@ from routes.courses import get_owned_course
 from services.course_service import get_course_by_id
 from services.enrollment_service import has_course_access
 from services.progress_service import get_course_progress
+from services.lesson_service import get_course_lessons
 
 from services.java_service import (
     get_best_score,
@@ -25,6 +26,8 @@ from services.quiz_service import (
     get_quiz,
     get_quiz_questions,
     parse_quiz_form,
+    parse_lesson_links,
+    update_quiz_lessons,
     save_quiz,
     delete_quiz
 )
@@ -33,7 +36,8 @@ from services.quiz_attempt_service import (
     get_student_questions,
     submit_quiz,
     get_attempt_by_id,
-    get_attempt_scores
+    get_attempt_scores,
+    get_recommendations
 )
 
 
@@ -52,21 +56,46 @@ def manage(course_id):
 
     quiz = get_quiz(course_id)
 
+    # Получение уроков для формирования рекомендаций
+    lessons = get_course_lessons(course_id)
+
     questions = {}
 
+    has_attempts = False
+
     if quiz is not None:
+
         questions = get_quiz_questions(quiz["id"])
+
+        has_attempts = quiz["has_attempts"]
 
     if request.method == "POST":
 
         try:
-            title, quiz_questions = parse_quiz_form(request.form)
 
-            save_quiz(
-                course_id,
-                title,
-                quiz_questions
-            )
+            # После прохождения квиза разрешаем
+            # изменять только привязки вопросов к урокам
+            if has_attempts:
+
+                lesson_ids = parse_lesson_links(request.form)
+
+                update_quiz_lessons(
+                    course_id,
+                    quiz["id"],
+                    lesson_ids
+                )
+
+            else:
+
+                title, quiz_questions = parse_quiz_form(
+                    request.form
+                )
+
+                save_quiz(
+                    course_id,
+                    title,
+                    quiz_questions
+                )
 
         except ValueError as error:
             flash(str(error), "error")
@@ -74,19 +103,37 @@ def manage(course_id):
         else:
 
             if quiz is None:
-                flash("Квиз успешно создан", "success")
+                flash(
+                    "Квиз успешно создан",
+                    "success"
+                )
+
+            elif has_attempts:
+                flash(
+                    "Привязки вопросов к урокам обновлены",
+                    "success"
+                )
+
             else:
-                flash("Квиз успешно обновлён", "success")
+                flash(
+                    "Квиз успешно обновлён",
+                    "success"
+                )
 
             return redirect(
-                url_for("courses.details", course_id=course_id)
+                url_for(
+                    "courses.details",
+                    course_id=course_id
+                )
             )
 
     return render_template(
         "quizzes/create.html",
         course=course,
         quiz=quiz,
-        questions=questions
+        questions=questions,
+        lessons=lessons,
+        has_attempts=has_attempts
     )
 
 
@@ -104,6 +151,7 @@ def delete(course_id):
 
     if deleted:
         flash("Квиз успешно удалён", "success")
+
     else:
         flash(
             "Квиз отсутствует или уже содержит результаты студентов",
@@ -139,7 +187,10 @@ def take(course_id):
     if quiz is None:
         abort(404)
 
-    progress = get_course_progress(student_id, course_id)
+    progress = get_course_progress(
+        student_id,
+        course_id
+    )
 
     # Квиз доступен только после прохождения всех уроков
     if progress["total_lessons"] == 0:
@@ -153,6 +204,7 @@ def take(course_id):
     if request.method == "POST":
 
         try:
+
             attempt_id = submit_quiz(
                 student_id,
                 quiz,
@@ -170,6 +222,7 @@ def take(course_id):
             )
 
         else:
+
             return redirect(
                 url_for(
                     "quizzes.result",
@@ -188,7 +241,7 @@ def take(course_id):
 @quizzes_bp.route("/quiz-attempts/<int:attempt_id>")
 @role_required("student")
 def result(attempt_id):
-    """Отображает результат прохождения квиза."""
+    """Отображает результат квиза и рекомендации студенту."""
 
     student_id = g.user["id"]
 
@@ -211,16 +264,23 @@ def result(attempt_id):
         attempt["quiz_id"]
     )
 
-    # Определение лучшего результата через Java-сервис
+    recommendations = get_recommendations(
+        attempt_id,
+        student_id
+    )
+
     try:
+
         best_score = get_best_score(scores)
 
     except JavaServiceError:
+
         best_score = None
 
     return render_template(
         "quizzes/result.html",
         attempt=attempt,
         best_score=best_score,
-        attempts_count=len(scores)
+        attempts_count=len(scores),
+        recommendations=recommendations
     )
