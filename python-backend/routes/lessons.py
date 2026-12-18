@@ -27,6 +27,7 @@ from services.lesson_service import (
     complete_lesson,
     is_lesson_completed
 )
+from services.progress_service import get_course_progress
 
 
 lessons_bp = Blueprint("lessons", __name__)
@@ -133,6 +134,7 @@ def details(lesson_id):
     lesson = get_accessible_lesson(lesson_id)
 
     completed = False
+    quiz_available = False
 
     if g.user["role"] == "student":
 
@@ -141,10 +143,27 @@ def details(lesson_id):
             lesson_id
         )
 
+        # Проверяем доступность квиза на последнем уроке
+        if lesson["next_lesson_id"] is None and completed:
+
+            progress = get_course_progress(
+                g.user["id"],
+                lesson["course_id"]
+            )
+
+            if (
+                progress["has_quiz"]
+                and progress["total_lessons"] > 0
+                and progress["completed_lessons"]
+                == progress["total_lessons"]
+            ):
+                quiz_available = True
+
     return render_template(
         "lessons/details.html",
         lesson=lesson,
-        completed=completed
+        completed=completed,
+        quiz_available=quiz_available
     )
 
 @role_required("teacher")

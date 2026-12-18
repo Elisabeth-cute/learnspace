@@ -200,3 +200,207 @@
         margin-top: 26px;
     }
 }
+
+/* Страница прохождения квиза */
+
+.quiz-intro {
+    margin-bottom: 30px;
+}
+
+.quiz-course-name {
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.quiz-intro h1 {
+    margin-bottom: 16px;
+}
+
+.quiz-instruction {
+    color: var(--secondary);
+    margin-top: 18px;
+}
+
+/* Варианты ответов */
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.quiz-option:hover {
+    background-color: #f8f6fd;
+    border-color: #c9bfea;
+}
+
+.quiz-option:has(input:checked) {
+    background-color: #f3effc;
+    border-color: var(--primary);
+}
+
+.quiz-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.quiz-option span {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.question-heading h2 {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.question-number {
+    flex-shrink: 0;
+}
+
+/* Страница результатов */
+
+.quiz-result-page {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.quiz-result-card {
+    padding: 40px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    text-align: center;
+}
+
+.quiz-result-card h1 {
+    margin-bottom: 10px;
+}
+
+.result-quiz-title {
+    color: var(--secondary);
+    font-size: 16px;
+}
+
+.result-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    margin: 32px auto 24px;
+    border-radius: 50%;
+    font-size: 38px;
+    font-weight: 700;
+}
+
+.result-passed {
+    color: #287653;
+    background-color: #e6f5ed;
+}
+
+.result-failed {
+    color: #b94a51;
+    background-color: #fcebed;
+}
+
+.result-success-title {
+    color: #287653;
+    font-size: 24px;
+}
+
+.result-failed-title {
+    color: #b94a51;
+    font-size: 24px;
+}
+
+.result-message {
+    margin-top: 12px;
+    color: var(--secondary);
+    line-height: 1.6;
+}
+
+/* Статистика попыток */
+
+.result-statistics {
+    margin: 30px 0;
+    padding: 8px 22px;
+    background-color: #f8f7fc;
+    border-radius: 14px;
+}
+
+.result-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.result-stat-row:last-child {
+    border-bottom: none;
+}
+
+.result-stat-row span {
+    color: var(--secondary);
+    text-align: left;
+}
+
+.result-stat-row strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Адаптация для мобильных устройств */
+
+@media (max-width: 600px) {
+    .quiz-result-card {
+        padding: 24px 18px;
+    }
+
+    .result-score {
+        width: 120px;
+        height: 120px;
+        font-size: 32px;
+    }
+
+    .result-actions {
+        flex-direction: column;
+    }
+
+    .quiz-option {
+        padding: 14px;
+    }
+
+    .result-statistics {
+        padding: 6px 14px;
+    }
+
+    .result-stat-row {
+        font-size: 14px;
+    }
+}

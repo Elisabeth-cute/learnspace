@@ -392,6 +392,8 @@
 
                         </div>
 
+                        <!-- Управление квизом преподавателем -->
+
                         {% if is_owner %}
 
                             <div class="quiz-preview-actions">
@@ -420,21 +422,36 @@
 
                             </div>
 
+                        <!-- Прохождение квиза студентом -->
+
                         {% elif enrolled %}
 
-                            {% if progress.quiz_passed %}
+                            {% if progress.total_lessons > 0
+                                  and progress.completed_lessons == progress.total_lessons %}
 
-                                <p class="progress-success">
-                                    ✓ Итоговый квиз успешно пройден
-                                </p>
+                                {% if progress.quiz_passed %}
 
-                            {% elif progress.total_lessons > 0
-                                    and progress.completed_lessons == progress.total_lessons %}
+                                    <p class="progress-success">
+                                        ✓ Итоговый квиз успешно пройден
+                                    </p>
 
-                                <p class="quiz-requirement">
-                                    Все уроки пройдены.
-                                    Осталось сдать итоговый квиз.
-                                </p>
+                                {% endif %}
+
+                                <div class="quiz-preview-actions">
+
+                                    <a href="{{ url_for('quizzes.take',
+                                                         course_id=course.id) }}"
+                                       class="btn btn-primary">
+
+                                        {% if progress.quiz_passed %}
+                                            Пройти повторно
+                                        {% else %}
+                                            Пройти квиз
+                                        {% endif %}
+
+                                    </a>
+
+                                </div>
 
                             {% else %}
 

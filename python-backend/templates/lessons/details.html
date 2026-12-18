@@ -20,6 +20,8 @@
 
         <h1>{{ lesson.title }}</h1>
 
+        <!-- Изображение урока -->
+
         {% if lesson.image_path %}
 
             <img src="{{ url_for('lessons.image',
@@ -29,7 +31,11 @@
 
         {% endif %}
 
+        <!-- Содержание урока -->
+
         <div class="lesson-text">{{ lesson.content }}</div>
+
+        <!-- Действия преподавателя -->
 
         {% if g.user and g.user.id == lesson.teacher_id %}
 
@@ -42,6 +48,8 @@
                 </a>
 
             </div>
+
+        <!-- Действия студента -->
 
         {% elif g.user and g.user.role == "student" %}
 
@@ -119,6 +127,16 @@
                class="btn btn-primary lesson-next">
 
                 Следующий урок →
+
+            </a>
+
+        {% elif quiz_available %}
+
+            <a href="{{ url_for('quizzes.take',
+                                 course_id=lesson.course_id) }}"
+               class="btn btn-primary lesson-next">
+
+                Перейти к квизу →
 
             </a>
 
