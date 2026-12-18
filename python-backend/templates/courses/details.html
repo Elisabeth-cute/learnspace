@@ -57,9 +57,19 @@
 
             {% elif enrolled %}
 
-                <span class="status status-published">
-                    Вы записаны
-                </span>
+                {% if progress.completed %}
+
+                    <span class="status status-published">
+                        Завершён
+                    </span>
+
+                {% else %}
+
+                    <span class="status status-published">
+                        Вы записаны
+                    </span>
+
+                {% endif %}
 
             {% endif %}
 
@@ -74,6 +84,14 @@
         </div>
 
         <p class="course-full-description">{{ course.description }}</p>
+
+        <!-- Прогресс студента -->
+
+        {% if enrolled and progress %}
+
+            {% include "courses/progress.html" %}
+
+        {% endif %}
 
         <!-- Действия пользователя -->
 
@@ -113,12 +131,26 @@
 
                     </form>
 
-                {% elif lessons %}
+                {% elif progress.next_lesson_id %}
+
+                    <a href="{{ url_for('lessons.details',
+                                         lesson_id=progress.next_lesson_id) }}"
+                       class="btn btn-primary">
+
+                        {% if progress.completed_lessons == 0 %}
+                            Начать обучение
+                        {% else %}
+                            Продолжить обучение
+                        {% endif %}
+
+                    </a>
+
+                {% elif progress.completed and lessons %}
 
                     <a href="{{ url_for('lessons.details',
                                          lesson_id=lessons[0].id) }}"
-                       class="btn btn-primary">
-                        Открыть первый урок
+                       class="btn btn-outline">
+                        Повторить материалы
                     </a>
 
                 {% endif %}
@@ -159,9 +191,23 @@
 
                         <div class="lesson-item-info">
 
-                            <span class="lesson-number">
-                                {{ loop.index }}
-                            </span>
+                            <!-- Номер урока или отметка о прохождении -->
+
+                            {% if enrolled and lesson.id in progress.completed_ids %}
+
+                                <span class="lesson-check"
+                                      title="Урок пройден"
+                                      aria-label="Урок пройден">
+                                    ✓
+                                </span>
+
+                            {% else %}
+
+                                <span class="lesson-number">
+                                    {{ loop.index }}
+                                </span>
+
+                            {% endif %}
 
                             {% if is_owner or enrolled %}
 
@@ -238,7 +284,13 @@
                             <a href="{{ url_for('lessons.details',
                                                  lesson_id=lesson.id) }}"
                                class="btn btn-outline">
-                                Открыть
+
+                                {% if lesson.id in progress.completed_ids %}
+                                    Повторить
+                                {% else %}
+                                    Открыть
+                                {% endif %}
+
                             </a>
 
                         <!-- Закрытый урок -->
@@ -370,10 +422,28 @@
 
                         {% elif enrolled %}
 
-                            <p class="quiz-requirement">
-                                Квиз станет доступен после прохождения
-                                всех уроков курса.
-                            </p>
+                            {% if progress.quiz_passed %}
+
+                                <p class="progress-success">
+                                    ✓ Итоговый квиз успешно пройден
+                                </p>
+
+                            {% elif progress.total_lessons > 0
+                                    and progress.completed_lessons == progress.total_lessons %}
+
+                                <p class="quiz-requirement">
+                                    Все уроки пройдены.
+                                    Осталось сдать итоговый квиз.
+                                </p>
+
+                            {% else %}
+
+                                <p class="quiz-requirement">
+                                    Квиз станет доступен после прохождения
+                                    всех уроков курса.
+                                </p>
+
+                            {% endif %}
 
                         {% endif %}
 

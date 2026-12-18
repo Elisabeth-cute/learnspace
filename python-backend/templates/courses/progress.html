@@ -1,0 +1,63 @@
+<div class="learning-progress">
+
+    <div class="progress-header">
+
+        <span class="progress-label">
+            Прогресс обучения
+        </span>
+
+        {% if progress.progress is not none %}
+
+            <span class="progress-percent">
+                {{ progress.progress }}%
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    {% if progress.progress is not none %}
+
+        <progress class="progress-bar"
+                  value="{{ progress.progress }}"
+                  max="100"
+                  aria-label="Прогресс прохождения уроков">
+            {{ progress.progress }}%
+        </progress>
+
+    {% else %}
+
+        <p class="progress-unavailable">
+            Расчёт прогресса временно недоступен
+        </p>
+
+    {% endif %}
+
+    <div class="progress-footer">
+
+        <span>
+            Пройдено уроков:
+            {{ progress.completed_lessons }}
+            из {{ progress.total_lessons }}
+        </span>
+
+        {% if progress.completed %}
+
+            <span class="progress-success">
+                ✓ Курс завершён
+            </span>
+
+        {% elif progress.total_lessons > 0
+                and progress.completed_lessons == progress.total_lessons
+                and progress.has_quiz
+                and not progress.quiz_passed %}
+
+            <span class="progress-quiz">
+                Осталось пройти квиз
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</div>

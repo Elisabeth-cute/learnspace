@@ -1,0 +1,134 @@
+/* Прогресс обучения */
+
+.learning-progress {
+    width: 100%;
+    margin: 24px 0;
+}
+
+.progress-header,
+.progress-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.progress-header {
+    margin-bottom: 10px;
+}
+
+.progress-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #242536;
+}
+
+.progress-percent {
+    font-size: 16px;
+    font-weight: 700;
+    color: #7562ba;
+}
+
+/* Полоса прогресса */
+
+.progress-bar {
+    display: block;
+    width: 100%;
+    height: 10px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #efedf7;
+    appearance: none;
+}
+
+.progress-bar::-webkit-progress-bar {
+    background-color: #efedf7;
+    border-radius: 20px;
+}
+
+.progress-bar::-webkit-progress-value {
+    background-color: #7562ba;
+    border-radius: 20px;
+}
+
+.progress-bar::-moz-progress-bar {
+    background-color: #7562ba;
+    border-radius: 20px;
+}
+
+/* Дополнительная информация */
+
+.progress-footer {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #737383;
+}
+
+.progress-success {
+    color: #287653;
+    font-weight: 600;
+}
+
+.progress-quiz {
+    color: #7562ba;
+    font-weight: 600;
+}
+
+.progress-unavailable {
+    color: #737383;
+    font-size: 14px;
+}
+
+/* Отметка о пройденном уроке */
+
+.lesson-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #e6f5ed;
+    color: #287653;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Адаптация для мобильных устройств */
+
+@media (max-width: 600px) {
+    .progress-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
+
+/* Кнопки управления обучением */
+
+.learning-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.learning-actions .btn {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+}
+
+/* Прогресс внутри карточки курса */
+
+.course-card .learning-progress {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.course-card .progress-footer {
+    flex-wrap: wrap;
+    font-size: 13px;
+}
