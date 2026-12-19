@@ -1,0 +1,344 @@
+/* Прогресс обучения */
+
+.learning-progress {
+    width: 100%;
+    margin: 24px 0;
+}
+
+.progress-header,
+.progress-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.progress-header {
+    margin-bottom: 10px;
+}
+
+.progress-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #242536;
+}
+
+.progress-percent {
+    font-size: 16px;
+    font-weight: 700;
+    color: #7562ba;
+}
+
+/* Полоса прогресса */
+
+.progress-bar {
+    display: block;
+    width: 100%;
+    height: 10px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #efedf7;
+    appearance: none;
+}
+
+.progress-bar::-webkit-progress-bar {
+    background-color: #efedf7;
+    border-radius: 20px;
+}
+
+.progress-bar::-webkit-progress-value {
+    background-color: #7562ba;
+    border-radius: 20px;
+}
+
+.progress-bar::-moz-progress-bar {
+    background-color: #7562ba;
+    border-radius: 20px;
+}
+
+/* Дополнительная информация */
+
+.progress-footer {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #737383;
+}
+
+.progress-success {
+    color: #287653;
+    font-weight: 600;
+}
+
+.progress-quiz {
+    color: #7562ba;
+    font-weight: 600;
+}
+
+.progress-unavailable {
+    color: #737383;
+    font-size: 14px;
+}
+
+/* Отметка о пройденном уроке */
+
+.lesson-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #e6f5ed;
+    color: #287653;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* Адаптация для мобильных устройств */
+
+@media (max-width: 600px) {
+    .progress-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
+
+/* Кнопки управления обучением */
+
+.learning-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.learning-actions .btn {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+}
+
+/* Прогресс внутри карточки курса */
+
+.course-card .learning-progress {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.course-card .progress-footer {
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+/* Серия обучения */
+
+.streak-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    padding: 30px 36px;
+    margin-bottom: 32px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+/* Основная информация */
+
+.streak-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.streak-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.streak-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+    background-color: #fff3e8;
+    border-radius: 16px;
+    font-size: 32px;
+}
+
+.streak-label {
+    margin: 0 0 4px;
+    color: var(--secondary);
+    font-size: 14px;
+}
+
+.streak-value {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+}
+
+.streak-message {
+    margin: 0;
+    font-size: 15px;
+    color: var(--secondary);
+    line-height: 1.5;
+}
+
+/* Личный рекорд */
+
+.streak-record {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 8px 14px;
+    background-color: #f5f2fc;
+    color: #6754a8;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.streak-record strong {
+    font-weight: 600;
+}
+
+/* Календарь активности */
+
+.streak-calendar {
+    min-width: 0;
+}
+
+.streak-calendar h3 {
+    margin: 0 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.streak-week {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+}
+
+.streak-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.streak-day-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--secondary);
+}
+
+.streak-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    background-color: #f1f0f6;
+    border: 1px solid #e8e6ef;
+    border-radius: 50%;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+/* День с учебной активностью */
+
+.streak-active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* Выделение сегодняшнего дня */
+
+.streak-today .streak-day-name {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.streak-today .streak-circle {
+    outline: 2px solid #b5a7e3;
+    outline-offset: 3px;
+}
+
+/* Предстоящие дни */
+
+.streak-future {
+    background-color: transparent;
+    border: 1px dashed #d4d0e0;
+}
+
+/* Адаптация под планшеты */
+
+@media (max-width: 950px) {
+
+    .streak-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 26px;
+        padding: 26px;
+    }
+
+    .streak-calendar {
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .streak-week {
+        max-width: 480px;
+    }
+}
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 550px) {
+
+    .streak-card {
+        padding: 20px 16px;
+    }
+
+    .streak-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+    }
+
+    .streak-value {
+        font-size: 23px;
+    }
+
+    .streak-week {
+        gap: 5px;
+    }
+
+    .streak-circle {
+        width: clamp(26px, 8vw, 36px);
+        height: clamp(26px, 8vw, 36px);
+        font-size: 17px;
+    }
+
+    .streak-day-name {
+        font-size: 12px;
+    }
+
+    .streak-message {
+        font-size: 14px;
+    }
+}

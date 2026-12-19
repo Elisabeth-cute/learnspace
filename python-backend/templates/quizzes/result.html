@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Результат квиза – LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="quiz-result-page">
+
+    <article class="quiz-result-card">
+
+        <p class="quiz-course-name">
+            {{ attempt.course_title }}
+        </p>
+
+        <h1>Результат квиза</h1>
+
+        <p class="result-quiz-title">
+            {{ attempt.quiz_title }}
+        </p>
+
+        {% if attempt.passed %}
+
+            <div class="result-score result-passed">
+                {{ attempt.score }}%
+            </div>
+
+            <h2 class="result-success-title">
+                Квиз пройден!
+            </h2>
+
+            <p class="result-message">
+                Вы успешно справились с итоговым квизом.
+            </p>
+
+        {% else %}
+
+            <div class="result-score result-failed">
+                {{ attempt.score }}%
+            </div>
+
+            <h2 class="result-failed-title">
+                Квиз не пройден
+            </h2>
+
+            <p class="result-message">
+                Повторите материалы курса и попробуйте ещё раз.
+            </p>
+
+        {% endif %}
+
+        <!-- Статистика прохождения квиза -->
+
+        <div class="result-statistics">
+
+            <div class="result-stat-row">
+
+                <span>Правильных ответов</span>
+
+                <strong>
+                    {{ attempt.correct_answers }} из 5
+                </strong>
+
+            </div>
+
+            <div class="result-stat-row">
+
+                <span>Проходной балл</span>
+
+                <strong>
+                    {{ attempt.passing_score }}%
+                </strong>
+
+            </div>
+
+            <div class="result-stat-row">
+
+                <span>Всего попыток</span>
+
+                <strong>{{ attempts_count }}</strong>
+
+            </div>
+
+            <div class="result-stat-row">
+
+                <span>Лучший результат</span>
+
+                <strong>
+
+                    {% if best_score is not none %}
+                        {{ best_score }}%
+                    {% else %}
+                        Недоступен
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- Индивидуальные рекомендации -->
+
+        {% if recommendations %}
+
+            <section class="recommendations-section">
+
+                <h2>Рекомендуем повторить</h2>
+
+                <p class="recommendations-description">
+                    В этих темах вы допустили ошибки.
+                    Повторите материалы перед следующей попыткой.
+                </p>
+
+                <div class="recommendations-list">
+
+                    {% for lesson in recommendations %}
+
+                        <a href="{{ url_for('lessons.details',
+                                             lesson_id=lesson.id) }}"
+                           class="recommendation-item">
+
+                            <span class="recommendation-number">
+                                {{ lesson.position }}
+                            </span>
+
+                            <span class="recommendation-title">
+                                {{ lesson.title }}
+                            </span>
+
+                            <span class="recommendation-arrow"
+                                  aria-hidden="true">
+                                →
+                            </span>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+        <!-- Действия студента -->
+
+        <div class="result-actions">
+
+            <a href="{{ url_for('quizzes.take',
+                                 course_id=attempt.course_id) }}"
+               class="btn btn-primary">
+                Пройти повторно
+            </a>
+
+            <a href="{{ url_for('courses.details',
+                                 course_id=attempt.course_id) }}"
+               class="btn btn-outline">
+                Вернуться к курсу
+            </a>
+
+        </div>
+
+    </article>
+
+</div>
+
+{% endblock %}

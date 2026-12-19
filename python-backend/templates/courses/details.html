@@ -1,0 +1,492 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} – LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="course-details">
+
+    <!-- Возвращение к предыдущему разделу -->
+
+    {% if is_owner %}
+
+        <a href="{{ url_for('courses.my_courses') }}"
+           class="back-link">
+            ← Мои курсы
+        </a>
+
+    {% elif enrolled %}
+
+        <a href="{{ url_for('enrollments.my_learning') }}"
+           class="back-link">
+            ← Моё обучение
+        </a>
+
+    {% else %}
+
+        <a href="{{ url_for('index') }}"
+           class="back-link">
+            ← Каталог курсов
+        </a>
+
+    {% endif %}
+
+    <!-- Основная информация о курсе -->
+
+    <div class="course-info">
+
+        <div class="lesson-heading">
+
+            <h1>{{ course.title }}</h1>
+
+            {% if is_owner %}
+
+                {% if course.is_published %}
+
+                    <span class="status status-published">
+                        Опубликован
+                    </span>
+
+                {% else %}
+
+                    <span class="status status-draft">
+                        Черновик
+                    </span>
+
+                {% endif %}
+
+            {% elif enrolled %}
+
+                {% if progress.completed %}
+
+                    <span class="status status-published">
+                        Завершён
+                    </span>
+
+                {% else %}
+
+                    <span class="status status-published">
+                        Вы записаны
+                    </span>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+        <div class="course-meta">
+
+            <p>Преподаватель: {{ course.teacher_name }}</p>
+
+            <p>Количество уроков: {{ course.lesson_count }}</p>
+
+        </div>
+
+        <p class="course-full-description">{{ course.description }}</p>
+
+        <!-- Прогресс студента -->
+
+        {% if enrolled and progress %}
+
+            {% include "courses/progress.html" %}
+
+        {% endif %}
+
+        <!-- Действия пользователя -->
+
+        <div class="course-actions">
+
+            {% if is_owner %}
+
+                <a href="{{ url_for('courses.edit',
+                                     course_id=course.id) }}"
+                   class="btn btn-outline">
+                    Редактировать курс
+                </a>
+
+            {% elif not g.user %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-primary">
+                    Войти для записи
+                </a>
+
+            {% elif g.user.role == 'student' %}
+
+                {% if not enrolled %}
+
+                    <form method="post"
+                          action="{{ url_for('enrollments.enroll',
+                                             course_id=course.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Записаться на курс
+                        </button>
+
+                    </form>
+
+                {% elif progress.next_lesson_id %}
+
+                    <a href="{{ url_for('lessons.details',
+                                         lesson_id=progress.next_lesson_id) }}"
+                       class="btn btn-primary">
+
+                        {% if progress.completed_lessons == 0 %}
+                            Начать обучение
+                        {% else %}
+                            Продолжить обучение
+                        {% endif %}
+
+                    </a>
+
+                {% elif progress.completed and lessons %}
+
+                    <a href="{{ url_for('lessons.details',
+                                         lesson_id=lessons[0].id) }}"
+                       class="btn btn-outline">
+                        Повторить материалы
+                    </a>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Содержание курса -->
+
+    <section class="lessons-section">
+
+        <div class="lesson-heading">
+
+            <h2>Содержание курса</h2>
+
+            {% if is_owner %}
+
+                <a href="{{ url_for('lessons.create',
+                                     course_id=course.id) }}"
+                   class="btn btn-primary">
+                    + Добавить урок
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if lessons %}
+
+            <div class="lessons-list">
+
+                {% for lesson in lessons %}
+
+                    <div class="lesson-item">
+
+                        <div class="lesson-item-info">
+
+                            <!-- Номер урока или отметка о прохождении -->
+
+                            {% if enrolled and lesson.id in progress.completed_ids %}
+
+                                <span class="lesson-check"
+                                      title="Урок пройден"
+                                      aria-label="Урок пройден">
+                                    ✓
+                                </span>
+
+                            {% else %}
+
+                                <span class="lesson-number">
+                                    {{ loop.index }}
+                                </span>
+
+                            {% endif %}
+
+                            {% if is_owner or enrolled %}
+
+                                <a href="{{ url_for('lessons.details',
+                                                     lesson_id=lesson.id) }}"
+                                   class="lesson-title">
+                                    {{ lesson.title }}
+                                </a>
+
+                            {% else %}
+
+                                <span class="lesson-title">
+                                    {{ lesson.title }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Управление уроком преподавателем -->
+
+                        {% if is_owner %}
+
+                            <div class="lesson-actions">
+
+                                <a href="{{ url_for('lessons.edit',
+                                                     lesson_id=lesson.id) }}"
+                                   class="btn btn-outline">
+                                    Изменить
+                                </a>
+
+                                <form method="post"
+                                      action="{{ url_for('lessons.delete',
+                                                         lesson_id=lesson.id) }}"
+                                      onsubmit="return confirm('Удалить этот урок?')">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="delete-course-button"
+                                            title="Удалить урок"
+                                            aria-label="Удалить урок">
+
+                                        <svg width="20"
+                                             height="20"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.7"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="M3 6h18"/>
+                                            <path d="M9 6V4h6v2"/>
+                                            <path d="M5 6l1 14h12l1-14"/>
+                                            <path d="M10 10v6"/>
+                                            <path d="M14 10v6"/>
+
+                                        </svg>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        <!-- Доступ записанного студента -->
+
+                        {% elif enrolled %}
+
+                            <a href="{{ url_for('lessons.details',
+                                                 lesson_id=lesson.id) }}"
+                               class="btn btn-outline">
+
+                                {% if lesson.id in progress.completed_ids %}
+                                    Повторить
+                                {% else %}
+                                    Открыть
+                                {% endif %}
+
+                            </a>
+
+                        <!-- Закрытый урок -->
+
+                        {% else %}
+
+                            <span class="locked-lesson"
+                                  title="Материалы доступны после записи">
+
+                                <svg width="19"
+                                     height="19"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-label="Урок закрыт">
+
+                                    <rect x="4"
+                                          y="11"
+                                          width="16"
+                                          height="10"
+                                          rx="2"/>
+
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+
+                                </svg>
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h2>Уроков пока нет</h2>
+
+                {% if is_owner %}
+
+                    <p>
+                        Добавьте первый урок, чтобы опубликовать курс.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Итоговый квиз -->
+
+    {% if is_owner or enrolled %}
+
+        {% if quiz or is_owner %}
+
+            <section class="quiz-section">
+
+                <div class="lesson-heading">
+
+                    <h2>Итоговый квиз</h2>
+
+                    {% if is_owner and not quiz %}
+
+                        <a href="{{ url_for('quizzes.manage',
+                                             course_id=course.id) }}"
+                           class="btn btn-primary">
+                            + Создать квиз
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% if quiz %}
+
+                    <div class="quiz-preview">
+
+                        <h3>{{ quiz.title }}</h3>
+
+                        <div class="quiz-info">
+
+                            <span>Вопросов: 5</span>
+
+                            <span>
+                                Проходной балл: {{ quiz.passing_score }}%
+                            </span>
+
+                            <span>Попытки не ограничены</span>
+
+                        </div>
+
+                        <!-- Управление квизом преподавателем -->
+
+                        {% if is_owner %}
+
+                            <div class="quiz-preview-actions">
+
+                                <a href="{{ url_for('quizzes.manage',
+                                                     course_id=course.id) }}"
+                                   class="btn btn-outline">
+                                    Редактировать
+                                </a>
+
+                                <form method="post"
+                                      action="{{ url_for('quizzes.delete',
+                                                         course_id=course.id) }}"
+                                      onsubmit="return confirm('Удалить итоговый квиз?')">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="btn btn-danger">
+                                        Удалить
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        <!-- Прохождение квиза студентом -->
+
+                        {% elif enrolled %}
+
+                            {% if progress.total_lessons > 0
+                                  and progress.completed_lessons == progress.total_lessons %}
+
+                                {% if progress.quiz_passed %}
+
+                                    <p class="progress-success">
+                                        ✓ Итоговый квиз успешно пройден
+                                    </p>
+
+                                {% endif %}
+
+                                <div class="quiz-preview-actions">
+
+                                    <a href="{{ url_for('quizzes.take',
+                                                         course_id=course.id) }}"
+                                       class="btn btn-primary">
+
+                                        {% if progress.quiz_passed %}
+                                            Пройти повторно
+                                        {% else %}
+                                            Пройти квиз
+                                        {% endif %}
+
+                                    </a>
+
+                                </div>
+
+                            {% else %}
+
+                                <p class="quiz-requirement">
+                                    Квиз станет доступен после прохождения
+                                    всех уроков курса.
+                                </p>
+
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <h2>Квиз пока не создан</h2>
+
+                        <p>
+                            Добавьте итоговый квиз для проверки
+                            знаний студентов.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+        <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/quizzes.css') }}">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LearnSpace{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/courses.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/teacher.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/notifications.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/lessons.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/progress.css') }}">
+</head>
+
+<body>
+
+    <!-- Шапка сайта -->
+
+    <header class="header">
+        <div class="container header-content">
+
+            <a href="{{ url_for('index') }}" class="logo">
+                LearnSpace
+            </a>
+
+            <nav class="navigation">
+
+                <a href="{{ url_for('index') }}"
+                   class="nav-link">
+                    Каталог
+                </a>
+
+                {% if g.user %}
+
+                    {% if g.user.role == 'teacher' %}
+
+                        <a href="{{ url_for('courses.my_courses') }}"
+                           class="nav-link">
+                            Мои курсы
+                        </a>
+
+                    {% elif g.user.role == 'student' %}
+
+                        <a href="{{ url_for('enrollments.my_learning') }}"
+                           class="nav-link">
+                            Моё обучение
+                        </a>
+
+                    {% endif %}
+
+                    <span class="user-name">
+                        {{ g.user.full_name }}
+                    </span>
+
+                    <form action="{{ url_for('auth.logout') }}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="btn btn-outline">
+                            Выйти
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}"
+                       class="nav-link">
+                        Войти
+                    </a>
+
+                    <a href="{{ url_for('auth.register') }}"
+                       class="btn btn-primary">
+                        Регистрация
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Всплывающие уведомления -->
+
+    <div class="toast-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="toast toast-{{ category }}"
+                     role="{{ 'alert' if category == 'error' else 'status' }}">
+
+                    <div class="toast-icon">
+
+                        {% if category == 'success' %}
+
+                            <svg width="22"
+                                 height="22"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M8 12l3 3 5-6"/>
+
+                            </svg>
+
+                        {% else %}
+
+                            <svg width="22"
+                                 height="22"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 aria-hidden="true">
+
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 7v6"/>
+                                <path d="M12 17h.01"/>
+
+                            </svg>
+
+                        {% endif %}
+
+                    </div>
+
+                    <span class="toast-message">
+                        {{ message }}
+                    </span>
+
+                    <button type="button"
+                            class="toast-close"
+                            aria-label="Закрыть уведомление">
+
+                        <svg width="18"
+                             height="18"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <path d="M6 6l12 12M18 6L6 18"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+    </div>
+
+    <!-- Основное содержимое страницы -->
+
+    <main class="container main-content">
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- Подключение JavaScript -->
+
+    <script src="{{ url_for('static', filename='js/password.js') }}">
+    </script>
+
+    <script src="{{ url_for('static', filename='js/notifications.js') }}">
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Моё обучение – LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <h1>Моё обучение</h1>
+
+        <p class="subtitle">
+            Курсы, на которые вы записаны
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('index') }}"
+       class="btn btn-outline">
+        Каталог курсов
+    </a>
+
+</div>
+
+<!-- Серия обучения -->
+
+{% include "courses/streak.html" %}
+
+{% if courses %}
+
+    <div class="courses-grid">
+
+        {% for course in courses %}
+
+            {% set progress = course.learning_progress %}
+
+            <article class="course-card">
+
+                <h2>{{ course.title }}</h2>
+
+                <p class="course-description">
+                    {{ course.description }}
+                </p>
+
+                <div class="course-meta">
+
+                    <p>{{ course.teacher_name }}</p>
+
+                    <p>Уроков: {{ course.lesson_count }}</p>
+
+                    <p>
+                        Дата записи:
+                        {{ course.enrolled_at.strftime('%d.%m.%Y') }}
+                    </p>
+
+                </div>
+
+                <!-- Прогресс прохождения курса -->
+
+                {% include "courses/progress.html" %}
+
+                <!-- Действия студента -->
+
+                <div class="learning-actions">
+
+                    {% if progress.next_lesson_id %}
+
+                        <a href="{{ url_for('lessons.details',
+                                             lesson_id=progress.next_lesson_id) }}"
+                           class="btn btn-primary btn-full">
+
+                            {% if progress.completed_lessons == 0 %}
+                                Начать обучение
+                            {% else %}
+                                Продолжить обучение
+                            {% endif %}
+
+                        </a>
+
+                        <a href="{{ url_for('courses.details',
+                                             course_id=course.id) }}"
+                           class="btn btn-outline btn-full">
+                            Содержание курса
+                        </a>
+
+                    {% elif progress.completed %}
+
+                        <a href="{{ url_for('courses.details',
+                                             course_id=course.id) }}"
+                           class="btn btn-outline btn-full">
+                            Повторить материалы
+                        </a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('courses.details',
+                                             course_id=course.id) }}"
+                           class="btn btn-primary btn-full">
+                            Перейти к курсу
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+
+        <h2>Вы пока не записаны на курсы</h2>
+
+        <p>
+            Выберите интересующий вас курс в каталоге.
+        </p>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

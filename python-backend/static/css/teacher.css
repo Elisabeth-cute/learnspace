@@ -1,0 +1,171 @@
+/* Список курсов преподавателя */
+
+.teacher-courses {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Карточка курса */
+
+.teacher-course-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 26px 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: border-color 0.2s;
+}
+
+.teacher-course-card:hover {
+    border-color: #c9c0e8;
+}
+
+/* Название и статус */
+
+.teacher-course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.teacher-course-header h2 {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.teacher-course-header .status {
+    position: static;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 8px;
+}
+
+/* Описание курса */
+
+.teacher-course-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: var(--secondary);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 900px;
+}
+
+/* Дополнительная информация */
+
+.teacher-course-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    color: var(--secondary);
+    font-size: 14px;
+}
+
+.lesson-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* Панель управления */
+
+.teacher-course-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.teacher-course-actions .btn {
+    min-height: 42px;
+    padding: 10px 20px;
+    font-size: 14px;
+}
+
+/* Удаление курса */
+
+.delete-course-form {
+    margin-left: auto;
+}
+
+.delete-course-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #b65b65;
+    cursor: pointer;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.delete-course-button:hover {
+    background: #fff0f0;
+    border-color: #f2d5d8;
+    color: #b83242;
+}
+
+.delete-course-button:focus-visible {
+    outline: 2px solid #b65b65;
+    outline-offset: 3px;
+}
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 650px) {
+    .teacher-course-card {
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .teacher-course-header {
+        flex-direction: column-reverse;
+        gap: 12px;
+    }
+
+    .teacher-course-header h2 {
+        font-size: 19px;
+    }
+
+    .teacher-course-description {
+        -webkit-line-clamp: 3;
+        font-size: 14px;
+    }
+
+    .teacher-course-meta {
+        gap: 16px;
+        font-size: 13px;
+    }
+
+    .teacher-course-actions {
+        gap: 8px;
+        padding-top: 16px;
+    }
+
+    .teacher-course-actions .btn {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+}

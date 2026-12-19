@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: learnspace_postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  java-backend:
+    build: ./java-backend
+    container_name: learnspace_java
+    restart: unless-stopped
+
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+
+    expose:
+      - "8080"
+
+  python-backend:
+    build: ./python-backend
+    container_name: learnspace_python
+    restart: unless-stopped
+
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+      JAVA_SERVICE_URL: http://java-backend:8080
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    volumes:
+      - ./python-backend:/app
+      - uploads_data:/app/uploads
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      java-backend:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  uploads_data:

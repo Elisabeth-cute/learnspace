@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} – LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="lesson-page">
+
+    <a href="{{ url_for('courses.details',
+                         course_id=lesson.course_id) }}"
+       class="back-link">
+        ← Вернуться к курсу
+    </a>
+
+    <article class="lesson-content-card">
+
+        <p class="lesson-course-name">
+            {{ lesson.course_title }}
+        </p>
+
+        <h1>{{ lesson.title }}</h1>
+
+        <!-- Изображение урока -->
+
+        {% if lesson.image_path %}
+
+            <img src="{{ url_for('lessons.image',
+                                  lesson_id=lesson.id) }}"
+                 alt="Иллюстрация к уроку {{ lesson.title }}"
+                 class="lesson-image">
+
+        {% endif %}
+
+        <!-- Содержание урока -->
+
+        <div class="lesson-text">{{ lesson.content }}</div>
+
+        <!-- Действия преподавателя -->
+
+        {% if g.user and g.user.id == lesson.teacher_id %}
+
+            <div class="lesson-footer">
+
+                <a href="{{ url_for('lessons.edit',
+                                     lesson_id=lesson.id) }}"
+                   class="btn btn-outline">
+                    Редактировать урок
+                </a>
+
+            </div>
+
+        <!-- Действия студента -->
+
+        {% elif g.user and g.user.role == "student" %}
+
+            <div class="lesson-footer">
+
+                {% if completed %}
+
+                    <div class="lesson-completed">
+
+                        <svg width="20"
+                             height="20"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M8 12l3 3 5-6"></path>
+
+                        </svg>
+
+                        Урок пройден
+
+                    </div>
+
+                {% else %}
+
+                    <form method="post"
+                          action="{{ url_for('lessons.complete',
+                                             lesson_id=lesson.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Отметить урок как пройденный
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+    <!-- Навигация между уроками -->
+
+    <nav class="lesson-navigation"
+         aria-label="Навигация по урокам">
+
+        {% if lesson.previous_lesson_id %}
+
+            <a href="{{ url_for('lessons.details',
+                                 lesson_id=lesson.previous_lesson_id) }}"
+               class="btn btn-outline">
+
+                ← Предыдущий урок
+
+            </a>
+
+        {% endif %}
+
+        {% if lesson.next_lesson_id %}
+
+            <a href="{{ url_for('lessons.details',
+                                 lesson_id=lesson.next_lesson_id) }}"
+               class="btn btn-primary lesson-next">
+
+                Следующий урок →
+
+            </a>
+
+        {% elif quiz_available %}
+
+            <a href="{{ url_for('quizzes.take',
+                                 course_id=lesson.course_id) }}"
+               class="btn btn-primary lesson-next">
+
+                Перейти к квизу →
+
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('courses.details',
+                                 course_id=lesson.course_id) }}"
+               class="btn btn-primary lesson-next">
+
+                К содержанию курса →
+
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+</div>
+
+{% endblock %}

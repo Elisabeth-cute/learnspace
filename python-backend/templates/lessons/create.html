@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Создание урока — LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="course-form-card">
+
+    <h1>Создание урока</h1>
+
+    <p class="subtitle">
+        {{ course.title }}
+    </p>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="course-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-group">
+
+            <label for="title">Название урока</label>
+
+            <input type="text"
+                   id="title"
+                   name="title"
+                   placeholder="Введите название урока"
+                   value="{{ request.form.get('title', '') }}"
+                   maxlength="200"
+                   required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="content">Содержание урока</label>
+
+            <textarea id="content"
+                      name="content"
+                      placeholder="Введите учебный материал"
+                      rows="12"
+                      maxlength="50000"
+                      required>{{ request.form.get('content', '') }}</textarea>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="image">
+                Изображение
+            </label>
+
+            <input type="file"
+                   id="image"
+                   name="image"
+                   accept=".jpg,.jpeg,.png,.webp">
+
+            <p class="file-hint">
+                Необязательно. JPG, PNG или WebP, до 2 МБ.
+            </p>
+
+        </div>
+
+        <div class="course-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Добавить урок
+            </button>
+
+            <a href="{{ url_for('courses.details',
+                                 course_id=course.id) }}"
+               class="btn btn-outline">
+                Отмена
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

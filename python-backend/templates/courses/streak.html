@@ -1,0 +1,143 @@
+{% if streak %}
+
+    {% macro days_word(number) %}
+        {%- if number % 100 in [11, 12, 13, 14] -%}
+            дней
+        {%- elif number % 10 == 1 -%}
+            день
+        {%- elif number % 10 in [2, 3, 4] -%}
+            дня
+        {%- else -%}
+            дней
+        {%- endif -%}
+    {% endmacro %}
+
+    <section class="streak-card">
+
+        <!-- Информация о серии обучения -->
+
+        <div class="streak-info">
+
+            <div class="streak-heading">
+
+                <span class="streak-icon" aria-hidden="true">
+                    🔥
+                </span>
+
+                <div>
+
+                    <p class="streak-label">
+                        Серия обучения
+                    </p>
+
+                    <h2 class="streak-value">
+
+                        {{ streak.currentStreak }}
+                        {{ days_word(streak.currentStreak) }}
+                        подряд
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <p class="streak-message">
+
+                {% if streak.activeToday %}
+
+                    Сегодня вы уже занимались.
+                    Так держать!
+
+                {% elif streak.currentStreak > 0 %}
+
+                    Позанимайтесь сегодня,
+                    чтобы сохранить серию!
+
+                {% elif streak.bestStreak > 0 %}
+
+                    Время начать новую серию!
+
+                {% else %}
+
+                    Пройдите первый урок,
+                    чтобы начать серию!
+
+                {% endif %}
+
+            </p>
+
+            <div class="streak-record">
+
+                <span aria-hidden="true">🏆</span>
+
+                <span>
+                    Личный рекорд:
+                    <strong>
+                        {{ streak.bestStreak }}
+                        {{ days_word(streak.bestStreak) }}
+                    </strong>
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- Календарь активности -->
+
+        <div class="streak-calendar">
+
+            <h3>Активность за неделю</h3>
+
+            <div class="streak-week">
+
+                {% set weekdays = [
+                    'Пн', 'Вт', 'Ср', 'Чт',
+                    'Пт', 'Сб', 'Вс'
+                ] %}
+
+                {% for day in weekdays %}
+
+                    {% set active = streak.weekActivity[loop.index0] %}
+
+                    {% set today = loop.index == streak.currentDay %}
+
+                    <div class="streak-day
+                        {% if today %}streak-today{% endif %}"
+                        {% if today %}aria-current="date"{% endif %}>
+
+                        <span class="streak-day-name">
+                            {{ day }}
+                        </span>
+
+                        <div class="streak-circle
+                            {% if active %}
+                                streak-active
+                            {% elif loop.index > streak.currentDay %}
+                                streak-future
+                            {% endif %}"
+                            role="img"
+                            aria-label="{{ day }}:
+                            {% if active %}занятие выполнено
+                            {% elif loop.index > streak.currentDay %}предстоящий день
+                            {% else %}нет активности{% endif %}">
+
+                            {% if active %}
+
+                                <span aria-hidden="true">✓</span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+{% endif %}

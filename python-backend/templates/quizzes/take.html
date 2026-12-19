@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} – LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="quiz-container">
+
+    <a href="{{ url_for('courses.details',
+                         course_id=course.id) }}"
+       class="back-link">
+        ← Вернуться к курсу
+    </a>
+
+    <div class="quiz-intro">
+
+        <p class="quiz-course-name">
+            {{ course.title }}
+        </p>
+
+        <h1>{{ quiz.title }}</h1>
+
+        <div class="quiz-info">
+
+            <span>Вопросов: {{ questions|length }}</span>
+
+            <span>
+                Проходной балл: {{ quiz.passing_score }}%
+            </span>
+
+            <span>Попытки не ограничены</span>
+
+        </div>
+
+        <p class="quiz-instruction">
+            Выберите один правильный ответ на каждый вопрос.
+        </p>
+
+    </div>
+
+    <form method="post" class="quiz-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        {% for question in questions %}
+
+            <section class="quiz-card"
+                     role="group"
+                     aria-labelledby="question-{{ question.id }}">
+
+                <div class="question-heading">
+
+                    <span class="question-number">
+                        {{ loop.index }}
+                    </span>
+
+                    <h2 id="question-{{ question.id }}">
+                        {{ question.text }}
+                    </h2>
+
+                </div>
+
+                <div class="quiz-options">
+
+                    {% for answer in question.answers %}
+
+                        <label class="quiz-option">
+
+                            <input type="radio"
+                                   name="question_{{ question.id }}"
+                                   value="{{ answer.id }}"
+                                   required
+                                   {% if request.form.get(
+                                       'question_' ~ question.id
+                                   ) == answer.id|string %}
+                                       checked
+                                   {% endif %}>
+
+                            <span>{{ answer.text }}</span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+        <div class="quiz-form-actions">
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Завершить квиз
+            </button>
+
+            <a href="{{ url_for('courses.details',
+                                 course_id=course.id) }}"
+               class="btn btn-outline">
+                Отменить
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

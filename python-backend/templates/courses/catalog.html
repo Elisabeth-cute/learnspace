@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог курсов — LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Каталог курсов</h1>
+        <p class="subtitle">
+            Выберите курс и начните обучение
+        </p>
+    </div>
+</div>
+
+<form method="get" class="search-form">
+
+    <input type="search"
+           name="search"
+           placeholder="Поиск по названию курса"
+           aria-label="Поиск курсов"
+           value="{{ search }}">
+
+    <button type="submit" class="btn btn-primary">
+        Найти
+    </button>
+
+    {% if search %}
+        <a href="{{ url_for('index') }}" class="btn btn-outline">
+            Сбросить
+        </a>
+    {% endif %}
+
+</form>
+
+{% if courses %}
+
+    <div class="courses-grid">
+
+        {% for course in courses %}
+
+            <article class="course-card">
+
+                <h2>{{ course.title }}</h2>
+
+                <p class="course-description">
+                    {{ course.description }}
+                </p>
+
+                <div class="course-meta">
+                    <p>{{ course.teacher_name }}</p>
+                    <p>Уроков: {{ course.lesson_count }}</p>
+                </div>
+
+                <a href="{{ url_for('courses.details',
+                                     course_id=course.id) }}"
+                   class="btn btn-primary btn-full">
+                    Подробнее
+                </a>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+
+        {% if search %}
+            <h2>Ничего не найдено</h2>
+            <p>Попробуйте изменить поисковый запрос.</p>
+        {% else %}
+            <h2>Курсов пока нет</h2>
+            <p>Здесь появятся опубликованные курсы.</p>
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

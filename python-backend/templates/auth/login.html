@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — LearnSpace{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <h1>Вход в аккаунт</h1>
+
+        <p class="subtitle">
+            Продолжите обучение в LearnSpace
+        </p>
+
+        <form method="post" class="auth-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="email">Электронная почта</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="example@mail.ru"
+                       value="{{ request.form.get('email', '') }}"
+                       autocomplete="email"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Введите пароль"
+                       autocomplete="current-password"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                Войти
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Нет аккаунта?
+            <a href="{{ url_for('auth.register') }}">
+                Зарегистрироваться
+            </a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
