@@ -84,3 +84,15 @@ def get_best_score(scores):
     result = send_request("/api/quizzes/best-score", scores)
 
     return result["bestScore"]
+
+def calculate_streak(activity_dates):
+    """Получает показатели серии обучения от Java-сервиса."""
+
+    data = {
+        "activityDates": activity_dates
+    }
+
+    return send_request(
+        "/api/streak/calculate",
+        data
+    )

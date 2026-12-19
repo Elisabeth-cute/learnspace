@@ -18,6 +18,8 @@ from services.enrollment_service import (
 )
 
 from services.progress_service import get_course_progress
+from services.streak_service import get_student_streak
+from services.java_service import JavaServiceError
 
 
 enrollments_bp = Blueprint("enrollments", __name__)
@@ -60,18 +62,29 @@ def enroll(course_id):
 @enrollments_bp.route("/my-learning")
 @role_required("student")
 def my_learning():
-    """Отображает курсы и прогресс текущего студента."""
+    """Отображает курсы, прогресс и серию обучения студента."""
 
-    courses = get_student_courses(g.user["id"])
+    student_id = g.user["id"]
 
+    courses = get_student_courses(student_id)
+
+    # Получение прогресса по каждому курсу
     for course in courses:
 
         course["learning_progress"] = get_course_progress(
-            g.user["id"],
+            student_id,
             course["id"]
         )
 
+    # Получение серии учебной активности
+    try:
+        streak = get_student_streak(student_id)
+
+    except JavaServiceError:
+        streak = None
+
     return render_template(
         "courses/my_learning.html",
-        courses=courses
+        courses=courses,
+        streak=streak
     )
