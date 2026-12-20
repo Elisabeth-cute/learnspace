@@ -13,4 +13,4 @@ COPY . .
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--reload", "app:app"]
+CMD ["sh", "-c", "mkdir -p /app/uploads && cp -n /app/demo_assets/*.png /app/uploads/ && exec gunicorn --bind 0.0.0.0:5000 --reload app:app"]
